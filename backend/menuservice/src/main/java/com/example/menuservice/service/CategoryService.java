@@ -1,7 +1,7 @@
 package com.example.menuservice.service;
 
-import com.example.menuservice.dto.request.CategoryRequest;
-import com.example.menuservice.dto.response.CategoryResponse;
+import com.example.menuservice.dto.CategoryRequest;
+import com.example.menuservice.dto.CategoryResponse;
 import com.example.menuservice.entity.Category;
 import com.example.menuservice.repository.CategoryRepository;
 import com.example.menuservice.exception.ResourceNotFoundException;
@@ -45,8 +45,8 @@ public class CategoryService {
     public CategoryResponse createCategory(CategoryRequest request) {
         Category category = new Category();
 
-        category.setName(request.getName());
-        category.setDescription(request.getDescription());
+        category.setName(request.name());
+        category.setDescription(request.description());
 
         Category savedCategory = categoryRepository.save(category);
 
@@ -57,8 +57,8 @@ public class CategoryService {
     public CategoryResponse updateCategory(Long id, CategoryRequest request) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay danh muc co ID: " + id));
-        category.setName(request.getName());
-        category.setDescription(request.getDescription());
+        category.setName(request.name());
+        category.setDescription(request.description());
 
         Category updatedCategory = categoryRepository.save(category);
 

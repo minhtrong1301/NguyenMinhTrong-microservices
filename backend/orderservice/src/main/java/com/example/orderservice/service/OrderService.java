@@ -1,13 +1,25 @@
 
 package com.example.orderservice.service;
 
-import com.example.orderservice.dto.request.OrderRequest;
-import com.example.orderservice.dto.response.OrderResponse;
+import com.example.orderservice.dto.OrderRequest;
+import com.example.orderservice.dto.OrderResponse;
 import com.example.orderservice.entity.CafeTable;
 import com.example.orderservice.entity.Order;
 import com.example.orderservice.exception.ResourceNotFoundException;
 import com.example.orderservice.repository.CafeTableRepository;
 import com.example.orderservice.repository.OrderRepository;
+import com.example.orderservice.client.MenuClient;
+import com.example.orderservice.dto.MenuItemResponse;
+import com.example.orderservice.dto.OrderItemRequest;
+import com.example.orderservice.dto.CreateOrderRequest;
+import com.example.orderservice.dto.CreateOrderResponse;
+import com.example.orderservice.entity.OrderItem;
+import com.example.orderservice.repository.OrderItemRepository;
+
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -18,14 +30,20 @@ import java.util.List;
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
     private final CafeTableRepository cafeTableRepository;
+    private final MenuClient menuClient;
 
     public OrderService(
             OrderRepository orderRepository,
-            CafeTableRepository cafeTableRepository) {
+            OrderItemRepository orderItemRepository,
+            CafeTableRepository cafeTableRepository,
+            MenuClient menuClient) {
 
         this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
         this.cafeTableRepository = cafeTableRepository;
+        this.menuClient = menuClient;
     }
 
     // Chuyen Entity sang Response DTO
@@ -46,8 +64,7 @@ public class OrderService {
                 order.getStatus(),
                 order.getOrderDate(),
                 tableId,
-                tableNumber
-        );
+                tableNumber);
     }
 
     // Lay danh sach don hang
@@ -62,9 +79,8 @@ public class OrderService {
     public OrderResponse getOrderById(Long id) {
 
         Order order = orderRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Khong tim thay don hang co ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Khong tim thay don hang co ID: " + id));
 
         return convertToResponse(order);
     }
@@ -74,21 +90,20 @@ public class OrderService {
 
         Order order = new Order();
 
-        order.setOrderCode(request.getOrderCode());
-        order.setTotalAmount(request.getTotalAmount());
-        order.setStatus(request.getStatus());
+        order.setOrderCode(request.orderCode());
+        order.setTotalAmount(request.totalAmount());
+        order.setStatus(request.status());
 
         // Tu dong lay thoi gian tao don
         order.setOrderDate(LocalDateTime.now());
 
         // Gan ban cho don hang neu co tableId
-        if (request.getTableId() != null) {
+        if (request.tableId() != null) {
 
             CafeTable cafeTable = cafeTableRepository
-                    .findById(request.getTableId())
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException(
-                                    "Khong tim thay ban co ID: " + request.getTableId()));
+                    .findById(request.tableId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Khong tim thay ban co ID: " + request.tableId()));
 
             order.setCafeTable(cafeTable);
         }
@@ -102,22 +117,20 @@ public class OrderService {
     public OrderResponse updateOrder(Long id, OrderRequest request) {
 
         Order order = orderRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Khong tim thay don hang co ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Khong tim thay don hang co ID: " + id));
 
-        order.setOrderCode(request.getOrderCode());
-        order.setTotalAmount(request.getTotalAmount());
-        order.setStatus(request.getStatus());
+        order.setOrderCode(request.orderCode());
+        order.setTotalAmount(request.totalAmount());
+        order.setStatus(request.status());
 
         // Cap nhat ban cho don hang
-        if (request.getTableId() != null) {
+        if (request.tableId() != null) {
 
             CafeTable cafeTable = cafeTableRepository
-                    .findById(request.getTableId())
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException(
-                                    "Khong tim thay ban co ID: " + request.getTableId()));
+                    .findById(request.tableId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Khong tim thay ban co ID: " + request.tableId()));
 
             order.setCafeTable(cafeTable);
 
@@ -134,10 +147,88 @@ public class OrderService {
     public void deleteOrder(Long id) {
 
         Order order = orderRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Khong tim thay don hang co ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Khong tim thay don hang co ID: " + id));
 
         orderRepository.delete(order);
     }
+
+    // Lay thong tin mon an tu Menu Service
+    public MenuItemResponse getMenuItem(Long menuItemId) {
+        return menuClient.getMenuItem(menuItemId);
+    }
+
+
+    // Tao don hang tu danh sach mon an trong Menu Service
+    @Transactional
+    public CreateOrderResponse createOrderFromMenu(CreateOrderRequest request) {
+
+        // Tao don hang moi
+        Order order = new Order();
+
+        // Tu dong sinh ma don hang
+        order.setOrderCode("ORD-" + UUID.randomUUID().toString().substring(0, 8));
+
+        // Trang thai ban dau: Cho xu ly
+        order.setStatus(1);
+
+        // Thoi gian tao don
+        order.setOrderDate(LocalDateTime.now());
+
+        // Gan ban cho don hang neu co tableId
+        if (request.tableId() != null) {
+
+            CafeTable cafeTable = cafeTableRepository
+                    .findById(request.tableId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Khong tim thay ban co ID: " + request.tableId()));
+
+            order.setCafeTable(cafeTable);
+        }
+
+        // Khoi tao tong tien ban dau bang 0
+        BigDecimal totalAmount = BigDecimal.ZERO;
+
+        // Luu don hang truoc de co ID
+        order.setTotalAmount(totalAmount);
+        Order savedOrder = orderRepository.save(order);
+
+        // Duyet danh sach mon an
+        for (OrderItemRequest itemRequest : request.items()) {
+
+            // Goi Menu Service lay thong tin mon an
+            MenuItemResponse menuItem = menuClient.getMenuItem(itemRequest.menuItemId());
+
+            // Tinh thanh tien cua mon an
+            BigDecimal subtotal = menuItem.price()
+                    .multiply(BigDecimal.valueOf(itemRequest.quantity()));
+
+            // Cong vao tong tien don hang
+            totalAmount = totalAmount.add(subtotal);
+
+            // Tao chi tiet don hang
+            OrderItem orderItem = new OrderItem();
+
+            orderItem.setMenuItemId(menuItem.id());
+            orderItem.setMenuItemName(menuItem.name());
+            orderItem.setQuantity(itemRequest.quantity());
+            orderItem.setPrice(menuItem.price());
+            orderItem.setSubtotal(subtotal);
+            orderItem.setOrder(savedOrder);
+
+            // Luu chi tiet don hang
+            orderItemRepository.save(orderItem);
+        }
+
+        // Cap nhat tong tien don hang
+        savedOrder.setTotalAmount(totalAmount);
+        orderRepository.save(savedOrder);
+
+        // Tra ket qua tao don hang
+        return new CreateOrderResponse(
+                savedOrder.getId(),
+                savedOrder.getTotalAmount()
+        );
+    }
+
 }

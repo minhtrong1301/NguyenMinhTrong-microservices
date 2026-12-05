@@ -1,11 +1,12 @@
 
 package com.example.orderservice.controller;
 
-import com.example.orderservice.dto.request.OrderRequest;
-import com.example.orderservice.dto.response.OrderResponse;
 import com.example.orderservice.service.OrderService;
-import com.example.orderservice.client.MenuClient;
-import com.example.orderservice.dto.response.MenuItemResponse;
+import com.example.orderservice.dto.MenuItemResponse;
+import com.example.orderservice.dto.OrderRequest;
+import com.example.orderservice.dto.OrderResponse;
+import com.example.orderservice.dto.CreateOrderRequest;
+import com.example.orderservice.dto.CreateOrderResponse;
 
 import jakarta.validation.Valid;
 
@@ -21,11 +22,9 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
-    private final MenuClient menuClient;
 
-    public OrderController(OrderService orderService, MenuClient menuClient) {
+    public OrderController(OrderService orderService) {
         this.orderService = orderService;
-        this.menuClient = menuClient;
     }
 
     // Lay danh sach don hang
@@ -47,7 +46,7 @@ public class OrderController {
     public ResponseEntity<MenuItemResponse> getMenuItem(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(menuClient.getMenuItem(id));
+        return ResponseEntity.ok(orderService.getMenuItem(id));
     }
 
     // Tao don hang
@@ -56,6 +55,16 @@ public class OrderController {
             @Valid @RequestBody OrderRequest request) {
 
         OrderResponse response = orderService.createOrder(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    // Tao don hang tu danh sach mon an
+    @PostMapping("/create")
+    public ResponseEntity<CreateOrderResponse> createOrderFromMenu(
+            @Valid @RequestBody CreateOrderRequest request) {
+
+        CreateOrderResponse response = orderService.createOrderFromMenu(request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

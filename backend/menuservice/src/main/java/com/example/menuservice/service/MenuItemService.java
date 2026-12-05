@@ -1,7 +1,7 @@
 package com.example.menuservice.service;
 
-import com.example.menuservice.dto.request.MenuItemRequest;
-import com.example.menuservice.dto.response.MenuItemResponse;
+import com.example.menuservice.dto.MenuItemRequest;
+import com.example.menuservice.dto.MenuItemResponse;
 import com.example.menuservice.entity.Category;
 import com.example.menuservice.entity.MenuItem;
 import com.example.menuservice.repository.CategoryRepository;
@@ -60,17 +60,17 @@ public class MenuItemService {
     // Them mon
     public MenuItemResponse createMenuItem(MenuItemRequest request) {
 
-        Category category = categoryRepository.findById(request.getCategoryId())
+        Category category = categoryRepository.findById(request.categoryId())
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
-                                "Khong tim thay danh muc co ID: " + request.getCategoryId()));
+                                "Khong tim thay danh muc co ID: " + request.categoryId()));
 
         MenuItem menuItem = new MenuItem();
 
-        menuItem.setName(request.getName());
-        menuItem.setDescription(request.getDescription());
-        menuItem.setPrice(request.getPrice());
-        menuItem.setStatus(request.getStatus());
+        menuItem.setName(request.name());
+        menuItem.setDescription(request.description());
+        menuItem.setPrice(request.price());
+        menuItem.setStatus(request.status());
         menuItem.setCategory(category);
 
         MenuItem savedMenuItem = menuItemRepository.save(menuItem);
@@ -86,15 +86,15 @@ public class MenuItemService {
                         new ResourceNotFoundException(
                                 "Khong tim thay mon co ID: " + id));
 
-        Category category = categoryRepository.findById(request.getCategoryId())
+        Category category = categoryRepository.findById(request.categoryId())
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
-                                "Khong tim thay danh muc co ID: " + request.getCategoryId()));
+                                "Khong tim thay danh muc co ID: " + request.categoryId()));
 
-        menuItem.setName(request.getName());
-        menuItem.setDescription(request.getDescription());
-        menuItem.setPrice(request.getPrice());
-        menuItem.setStatus(request.getStatus());
+        menuItem.setName(request.name());
+        menuItem.setDescription(request.description());     
+        menuItem.setPrice(request.price());
+        menuItem.setStatus(request.status());
         menuItem.setCategory(category);
 
         MenuItem updatedMenuItem = menuItemRepository.save(menuItem);

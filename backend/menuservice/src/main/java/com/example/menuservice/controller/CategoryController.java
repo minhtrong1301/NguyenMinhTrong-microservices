@@ -1,7 +1,7 @@
 package com.example.menuservice.controller;
 
-import com.example.menuservice.dto.request.CategoryRequest;
-import com.example.menuservice.dto.response.CategoryResponse;
+import com.example.menuservice.dto.CategoryRequest;
+import com.example.menuservice.dto.CategoryResponse;
 import com.example.menuservice.service.CategoryService;
 
 import jakarta.validation.Valid;

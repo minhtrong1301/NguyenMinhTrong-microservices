@@ -1,8 +1,8 @@
 
 package com.example.orderservice.controller;
 
-import com.example.orderservice.dto.request.CafeTableRequest;
-import com.example.orderservice.dto.response.CafeTableResponse;
+import com.example.orderservice.dto.CafeTableRequest;
+import com.example.orderservice.dto.CafeTableResponse;
 import com.example.orderservice.service.CafeTableService;
 
 import jakarta.validation.Valid;

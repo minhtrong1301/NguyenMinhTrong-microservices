@@ -1,8 +1,8 @@
 
 package com.example.orderservice.service;
 
-import com.example.orderservice.dto.request.CafeTableRequest;
-import com.example.orderservice.dto.response.CafeTableResponse;
+import com.example.orderservice.dto.CafeTableRequest;
+import com.example.orderservice.dto.CafeTableResponse;
 import com.example.orderservice.entity.CafeTable;
 import com.example.orderservice.exception.ResourceNotFoundException;
 import com.example.orderservice.repository.CafeTableRepository;
@@ -53,9 +53,9 @@ public class CafeTableService {
 
         CafeTable cafeTable = new CafeTable();
 
-        cafeTable.setTableNumber(request.getTableNumber());
-        cafeTable.setCapacity(request.getCapacity());
-        cafeTable.setStatus(request.getStatus());
+        cafeTable.setTableNumber(request.tableNumber());
+        cafeTable.setCapacity(request.capacity());
+        cafeTable.setStatus(request.status());
 
         CafeTable savedCafeTable = cafeTableRepository.save(cafeTable);
 
@@ -70,9 +70,9 @@ public class CafeTableService {
                         new ResourceNotFoundException(
                                 "Khong tim thay ban co ID: " + id));
 
-        cafeTable.setTableNumber(request.getTableNumber());
-        cafeTable.setCapacity(request.getCapacity());
-        cafeTable.setStatus(request.getStatus());
+        cafeTable.setTableNumber(request.tableNumber());
+        cafeTable.setCapacity(request.capacity());
+        cafeTable.setStatus(request.status());
 
         CafeTable updatedCafeTable = cafeTableRepository.save(cafeTable);
 

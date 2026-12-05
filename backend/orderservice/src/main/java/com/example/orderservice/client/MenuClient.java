@@ -1,7 +1,6 @@
-
 package com.example.orderservice.client;
 
-import com.example.orderservice.dto.response.MenuItemResponse;
+import com.example.orderservice.dto.MenuItemResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -11,10 +10,12 @@ public class MenuClient {
 
     private final RestClient restClient;
 
-    // Lay dia chi Menu Service tu application.properties
-    public MenuClient(@Value("${services.menu.url}") String menuServiceUrl) {
-        this.restClient = RestClient.builder()
-                .baseUrl(menuServiceUrl)
+    public MenuClient(
+            RestClient.Builder builder,
+            @Value("${services.menu.url}") String url
+    ) {
+        this.restClient = builder
+                .baseUrl(url)
                 .build();
     }
 

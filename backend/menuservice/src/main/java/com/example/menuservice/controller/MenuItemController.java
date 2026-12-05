@@ -1,7 +1,7 @@
 package com.example.menuservice.controller;
 
-import com.example.menuservice.dto.request.MenuItemRequest;
-import com.example.menuservice.dto.response.MenuItemResponse;
+import com.example.menuservice.dto.MenuItemRequest;
+import com.example.menuservice.dto.MenuItemResponse;
 import com.example.menuservice.service.MenuItemService;
 
 import jakarta.validation.Valid;
@@ -63,10 +63,11 @@ public class MenuItemController {
         return ResponseEntity.noContent().build();
     }
 
-    // // API tam thoi de kiem tra loi 500
-    // @GetMapping("/test-error")
-    // public ResponseEntity<Void> testError() {
-
-    //     throw new RuntimeException("Loi kiem thu tu Menu Service");
-    // }
+//     // API tam thoi de kiem tra loi 502
+// @GetMapping("/test-error")
+// public ResponseEntity<String> testError() {
+//     return ResponseEntity
+//             .status(HttpStatus.INTERNAL_SERVER_ERROR)
+//             .body("Menu Service Internal Server Error");
+// }
 }
