@@ -62,4 +62,11 @@ public class MenuItemController {
 
         return ResponseEntity.noContent().build();
     }
+
+    // // API tam thoi de kiem tra loi 500
+    // @GetMapping("/test-error")
+    // public ResponseEntity<Void> testError() {
+
+    //     throw new RuntimeException("Loi kiem thu tu Menu Service");
+    // }
 }

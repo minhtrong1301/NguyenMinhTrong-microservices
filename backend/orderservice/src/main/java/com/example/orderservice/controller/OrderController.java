@@ -4,6 +4,8 @@ package com.example.orderservice.controller;
 import com.example.orderservice.dto.request.OrderRequest;
 import com.example.orderservice.dto.response.OrderResponse;
 import com.example.orderservice.service.OrderService;
+import com.example.orderservice.client.MenuClient;
+import com.example.orderservice.dto.response.MenuItemResponse;
 
 import jakarta.validation.Valid;
 
@@ -19,9 +21,11 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
+    private final MenuClient menuClient;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(OrderService orderService, MenuClient menuClient) {
         this.orderService = orderService;
+        this.menuClient = menuClient;
     }
 
     // Lay danh sach don hang
@@ -36,6 +40,14 @@ public class OrderController {
             @PathVariable Long id) {
 
         return ResponseEntity.ok(orderService.getOrderById(id));
+    }
+
+    // Lay thong tin mon an tu Menu Service
+    @GetMapping("/menu-item/{id}")
+    public ResponseEntity<MenuItemResponse> getMenuItem(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(menuClient.getMenuItem(id));
     }
 
     // Tao don hang
@@ -55,8 +67,7 @@ public class OrderController {
             @Valid @RequestBody OrderRequest request) {
 
         return ResponseEntity.ok(
-                orderService.updateOrder(id, request)
-        );
+                orderService.updateOrder(id, request));
     }
 
     // Xoa don hang
