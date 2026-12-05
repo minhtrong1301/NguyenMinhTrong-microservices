@@ -1,8 +1,13 @@
 
 package com.example.orderservice.controller;
 
-import com.example.orderservice.entity.CafeTable;
+import com.example.orderservice.dto.request.CafeTableRequest;
+import com.example.orderservice.dto.response.CafeTableResponse;
 import com.example.orderservice.service.CafeTableService;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,49 +24,47 @@ public class CafeTableController {
         this.cafeTableService = cafeTableService;
     }
 
+    // Lay danh sach ban
     @GetMapping
-    public ResponseEntity<List<CafeTable>> getAllCafeTables() {
+    public ResponseEntity<List<CafeTableResponse>> getAllCafeTables() {
         return ResponseEntity.ok(cafeTableService.getAllCafeTables());
     }
 
+    // Lay ban theo ID
     @GetMapping("/{id}")
-    public ResponseEntity<CafeTable> getCafeTableById(@PathVariable Long id) {
-        return cafeTableService.getCafeTableById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<CafeTableResponse> getCafeTableById(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(cafeTableService.getCafeTableById(id));
     }
 
+    // Them ban moi
     @PostMapping
-    public ResponseEntity<CafeTable> createCafeTable(@RequestBody CafeTable cafeTable) {
-        return ResponseEntity.ok(cafeTableService.saveCafeTable(cafeTable));
+    public ResponseEntity<CafeTableResponse> createCafeTable(
+            @Valid @RequestBody CafeTableRequest request) {
+
+        CafeTableResponse response = cafeTableService.createCafeTable(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    // Cap nhat ban
     @PutMapping("/{id}")
-    public ResponseEntity<CafeTable> updateCafeTable(
+    public ResponseEntity<CafeTableResponse> updateCafeTable(
             @PathVariable Long id,
-            @RequestBody CafeTable cafeTable) {
+            @Valid @RequestBody CafeTableRequest request) {
 
-        return cafeTableService.getCafeTableById(id)
-                .map(existingTable -> {
-                    existingTable.setTableNumber(cafeTable.getTableNumber());
-                    existingTable.setCapacity(cafeTable.getCapacity());
-                    existingTable.setStatus(cafeTable.getStatus());
-
-                    return ResponseEntity.ok(
-                            cafeTableService.saveCafeTable(existingTable)
-                    );
-                })
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(
+                cafeTableService.updateCafeTable(id, request)
+        );
     }
 
+    // Xoa ban
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCafeTable(@PathVariable Long id) {
-        if (cafeTableService.getCafeTableById(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
 
         cafeTableService.deleteCafeTable(id);
+
         return ResponseEntity.noContent().build();
     }
 }
-

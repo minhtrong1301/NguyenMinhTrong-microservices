@@ -1,9 +1,13 @@
 
-
 package com.example.orderservice.controller;
 
-import com.example.orderservice.entity.Order;
+import com.example.orderservice.dto.request.OrderRequest;
+import com.example.orderservice.dto.response.OrderResponse;
 import com.example.orderservice.service.OrderService;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,50 +24,47 @@ public class OrderController {
         this.orderService = orderService;
     }
 
+    // Lay danh sach don hang
     @GetMapping
-    public ResponseEntity<List<Order>> getAllOrders() {
+    public ResponseEntity<List<OrderResponse>> getAllOrders() {
         return ResponseEntity.ok(orderService.getAllOrders());
     }
 
+    // Lay don hang theo ID
     @GetMapping("/{id}")
-    public ResponseEntity<Order> getOrderById(@PathVariable Long id) {
-        return orderService.getOrderById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<OrderResponse> getOrderById(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(orderService.getOrderById(id));
     }
 
+    // Tao don hang
     @PostMapping
-    public ResponseEntity<Order> createOrder(@RequestBody Order order) {
-        return ResponseEntity.ok(orderService.saveOrder(order));
+    public ResponseEntity<OrderResponse> createOrder(
+            @Valid @RequestBody OrderRequest request) {
+
+        OrderResponse response = orderService.createOrder(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    // Cap nhat don hang
     @PutMapping("/{id}")
-    public ResponseEntity<Order> updateOrder(
+    public ResponseEntity<OrderResponse> updateOrder(
             @PathVariable Long id,
-            @RequestBody Order order) {
+            @Valid @RequestBody OrderRequest request) {
 
-        return orderService.getOrderById(id)
-                .map(existingOrder -> {
-                    existingOrder.setOrderCode(order.getOrderCode());
-                    existingOrder.setTotalAmount(order.getTotalAmount());
-                    existingOrder.setStatus(order.getStatus());
-                    existingOrder.setOrderDate(order.getOrderDate());
-                    existingOrder.setCafeTable(order.getCafeTable());
-
-                    return ResponseEntity.ok(
-                            orderService.saveOrder(existingOrder)
-                    );
-                })
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(
+                orderService.updateOrder(id, request)
+        );
     }
 
+    // Xoa don hang
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteOrder(@PathVariable Long id) {
-        if (orderService.getOrderById(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
 
         orderService.deleteOrder(id);
+
         return ResponseEntity.noContent().build();
     }
 }

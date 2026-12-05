@@ -1,12 +1,15 @@
 
 package com.example.orderservice.service;
 
+import com.example.orderservice.dto.request.CafeTableRequest;
+import com.example.orderservice.dto.response.CafeTableResponse;
 import com.example.orderservice.entity.CafeTable;
+import com.example.orderservice.exception.ResourceNotFoundException;
 import com.example.orderservice.repository.CafeTableRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class CafeTableService {
@@ -17,19 +20,73 @@ public class CafeTableService {
         this.cafeTableRepository = cafeTableRepository;
     }
 
-    public List<CafeTable> getAllCafeTables() {
-        return cafeTableRepository.findAll();
+    // Chuyen Entity sang Response DTO
+    private CafeTableResponse convertToResponse(CafeTable cafeTable) {
+        return new CafeTableResponse(
+                cafeTable.getId(),
+                cafeTable.getTableNumber(),
+                cafeTable.getCapacity(),
+                cafeTable.getStatus()
+        );
     }
 
-    public Optional<CafeTable> getCafeTableById(Long id) {
-        return cafeTableRepository.findById(id);
+    // Lay danh sach ban
+    public List<CafeTableResponse> getAllCafeTables() {
+        return cafeTableRepository.findAll()
+                .stream()
+                .map(this::convertToResponse)
+                .toList();
     }
 
-    public CafeTable saveCafeTable(CafeTable cafeTable) {
-        return cafeTableRepository.save(cafeTable);
+    // Lay ban theo ID
+    public CafeTableResponse getCafeTableById(Long id) {
+        CafeTable cafeTable = cafeTableRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Khong tim thay ban co ID: " + id));
+
+        return convertToResponse(cafeTable);
     }
 
+    // Them ban moi
+    public CafeTableResponse createCafeTable(CafeTableRequest request) {
+
+        CafeTable cafeTable = new CafeTable();
+
+        cafeTable.setTableNumber(request.getTableNumber());
+        cafeTable.setCapacity(request.getCapacity());
+        cafeTable.setStatus(request.getStatus());
+
+        CafeTable savedCafeTable = cafeTableRepository.save(cafeTable);
+
+        return convertToResponse(savedCafeTable);
+    }
+
+    // Cap nhat ban
+    public CafeTableResponse updateCafeTable(Long id, CafeTableRequest request) {
+
+        CafeTable cafeTable = cafeTableRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Khong tim thay ban co ID: " + id));
+
+        cafeTable.setTableNumber(request.getTableNumber());
+        cafeTable.setCapacity(request.getCapacity());
+        cafeTable.setStatus(request.getStatus());
+
+        CafeTable updatedCafeTable = cafeTableRepository.save(cafeTable);
+
+        return convertToResponse(updatedCafeTable);
+    }
+
+    // Xoa ban
     public void deleteCafeTable(Long id) {
-        cafeTableRepository.deleteById(id);
+
+        CafeTable cafeTable = cafeTableRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Khong tim thay ban co ID: " + id));
+
+        cafeTableRepository.delete(cafeTable);
     }
 }

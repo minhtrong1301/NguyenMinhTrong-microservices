@@ -1,8 +1,12 @@
-
 package com.example.menuservice.controller;
 
-import com.example.menuservice.entity.Category;
+import com.example.menuservice.dto.request.CategoryRequest;
+import com.example.menuservice.dto.response.CategoryResponse;
 import com.example.menuservice.service.CategoryService;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,52 +23,43 @@ public class CategoryController {
         this.categoryService = categoryService;
     }
 
-    // Lấy tất cả danh mục
+    // Lay danh sach danh muc
     @GetMapping
-    public ResponseEntity<List<Category>> getAllCategories() {
+    public ResponseEntity<List<CategoryResponse>> getAllCategories() {
         return ResponseEntity.ok(categoryService.getAllCategories());
     }
 
-    // Lấy danh mục theo ID
+    // Lay danh muc theo ID
     @GetMapping("/{id}")
-    public ResponseEntity<Category> getCategoryById(@PathVariable Long id) {
-        return categoryService.getCategoryById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<CategoryResponse> getCategoryById(@PathVariable Long id) {
+        return ResponseEntity.ok(categoryService.getCategoryById(id));
     }
 
-    // Thêm danh mục
+    // Them danh muc
     @PostMapping
-    public ResponseEntity<Category> createCategory(@RequestBody Category category) {
-        return ResponseEntity.ok(categoryService.saveCategory(category));
+    public ResponseEntity<CategoryResponse> createCategory(
+            @Valid @RequestBody CategoryRequest request) {
+
+        CategoryResponse response = categoryService.createCategory(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Cập nhật danh mục
+    // Cap nhat danh muc
     @PutMapping("/{id}")
-    public ResponseEntity<Category> updateCategory(
+    public ResponseEntity<CategoryResponse> updateCategory(
             @PathVariable Long id,
-            @RequestBody Category category) {
+            @Valid @RequestBody CategoryRequest request) {
 
-        return categoryService.getCategoryById(id)
-                .map(existingCategory -> {
-                    existingCategory.setName(category.getName());
-                    existingCategory.setDescription(category.getDescription());
-
-                    return ResponseEntity.ok(
-                            categoryService.saveCategory(existingCategory)
-                    );
-                })
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(categoryService.updateCategory(id, request));
     }
 
-    // Xóa danh mục
+    // Xoa danh muc
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
-        if (categoryService.getCategoryById(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
 
         categoryService.deleteCategory(id);
+
         return ResponseEntity.noContent().build();
     }
 }

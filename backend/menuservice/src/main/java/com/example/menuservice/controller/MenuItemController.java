@@ -1,8 +1,12 @@
-
 package com.example.menuservice.controller;
 
-import com.example.menuservice.entity.MenuItem;
+import com.example.menuservice.dto.request.MenuItemRequest;
+import com.example.menuservice.dto.response.MenuItemResponse;
 import com.example.menuservice.service.MenuItemService;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,55 +23,43 @@ public class MenuItemController {
         this.menuItemService = menuItemService;
     }
 
-    // Lấy tất cả món đồ uống
+    // Lay danh sach mon
     @GetMapping
-    public ResponseEntity<List<MenuItem>> getAllMenuItems() {
+    public ResponseEntity<List<MenuItemResponse>> getAllMenuItems() {
         return ResponseEntity.ok(menuItemService.getAllMenuItems());
     }
 
-    // Lấy món đồ uống theo ID
+    // Lay mon theo ID
     @GetMapping("/{id}")
-    public ResponseEntity<MenuItem> getMenuItemById(@PathVariable Long id) {
-        return menuItemService.getMenuItemById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<MenuItemResponse> getMenuItemById(@PathVariable Long id) {
+        return ResponseEntity.ok(menuItemService.getMenuItemById(id));
     }
 
-    // Thêm món đồ uống
+    // Them mon
     @PostMapping
-    public ResponseEntity<MenuItem> createMenuItem(@RequestBody MenuItem menuItem) {
-        return ResponseEntity.ok(menuItemService.saveMenuItem(menuItem));
+    public ResponseEntity<MenuItemResponse> createMenuItem(
+            @Valid @RequestBody MenuItemRequest request) {
+
+        MenuItemResponse response = menuItemService.createMenuItem(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Cập nhật món đồ uống
+    // Cap nhat mon
     @PutMapping("/{id}")
-    public ResponseEntity<MenuItem> updateMenuItem(
+    public ResponseEntity<MenuItemResponse> updateMenuItem(
             @PathVariable Long id,
-            @RequestBody MenuItem menuItem) {
+            @Valid @RequestBody MenuItemRequest request) {
 
-        return menuItemService.getMenuItemById(id)
-                .map(existingMenuItem -> {
-                    existingMenuItem.setName(menuItem.getName());
-                    existingMenuItem.setDescription(menuItem.getDescription());
-                    existingMenuItem.setPrice(menuItem.getPrice());
-                    existingMenuItem.setStatus(menuItem.getStatus());
-                    existingMenuItem.setCategory(menuItem.getCategory());
-
-                    return ResponseEntity.ok(
-                            menuItemService.saveMenuItem(existingMenuItem)
-                    );
-                })
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(menuItemService.updateMenuItem(id, request));
     }
 
-    // Xóa món đồ uống
+    // Xoa mon
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteMenuItem(@PathVariable Long id) {
-        if (menuItemService.getMenuItemById(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
 
         menuItemService.deleteMenuItem(id);
+
         return ResponseEntity.noContent().build();
     }
 }
