@@ -1,0 +1,27 @@
+
+package com.example.orderservice.messaging;
+
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.stereotype.Component;
+
+import com.example.orderservice.config.RabbitMQConfig;
+
+@Component
+public class EmailProducer {
+
+    private final RabbitTemplate rabbitTemplate;
+
+    public EmailProducer(RabbitTemplate rabbitTemplate) {
+        this.rabbitTemplate = rabbitTemplate;
+    }
+
+    // Gửi Message đến hàng đợi RabbitMQ
+    public void sendMessage(String message) {
+        rabbitTemplate.convertAndSend(
+            RabbitMQConfig.QUEUE_NAME,
+            message
+        );
+
+        System.out.println("Producer - Đã gọi gửi Message: " + message);
+    }
+}

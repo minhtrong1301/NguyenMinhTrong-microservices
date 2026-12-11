@@ -1,0 +1,22 @@
+
+package com.example.orderservice.service;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class EmailService {
+
+    // Mô phỏng chức năng gửi Email xác nhận
+    public void sendEmail() throws InterruptedException {
+        System.out.println("Bắt đầu gửi Email");
+
+        System.out.println(
+            "Email Thread: " + Thread.currentThread().getName()
+        );
+
+        // Mô phỏng gửi Email trong 5 giây
+        Thread.sleep(5000);
+
+        System.out.println("Gửi Email thành công");
+    }
+}
