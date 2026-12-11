@@ -1,0 +1,60 @@
+
+/* Thẻ món ăn */
+.menu-item-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 220px;
+    padding: 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.menu-item-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.menu-item-card h3 {
+    margin: 0 0 12px;
+    color: #1f2937;
+    font-size: 19px;
+}
+
+.menu-item-card > p:not(.menu-item-price) {
+    flex: 1;
+    margin: 0 0 16px;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.menu-item-card .menu-item-price {
+    margin: 0 0 18px;
+    color: #059669;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.menu-item-card button {
+    width: 100%;
+    padding: 11px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.menu-item-card button:hover {
+    background: #15803d;
+}
+
+.menu-item-card button:active {
+    transform: scale(0.98);
+}

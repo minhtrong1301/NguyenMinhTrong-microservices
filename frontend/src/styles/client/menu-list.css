@@ -1,0 +1,68 @@
+
+/* Trang thực đơn */
+.menu-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 24px;
+}
+
+.menu-page > h1 {
+    margin-bottom: 30px;
+    color: #1f2937;
+    font-size: 30px;
+    text-align: center;
+}
+
+.menu-list h2,
+.cart-section h2 {
+    margin-bottom: 20px;
+    color: #1f2937;
+    font-size: 22px;
+}
+
+/* Danh sách món ăn */
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 40px;
+}
+
+/* Khu vực giỏ hàng */
+.cart-section {
+    margin-top: 35px;
+    padding: 24px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* Thông báo tải và lỗi */
+.menu-page p {
+    line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+    .menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .menu-page {
+        padding: 20px 14px;
+    }
+
+    .menu-page > h1 {
+        font-size: 24px;
+    }
+
+    .menu-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-section {
+        padding: 16px;
+    }
+}

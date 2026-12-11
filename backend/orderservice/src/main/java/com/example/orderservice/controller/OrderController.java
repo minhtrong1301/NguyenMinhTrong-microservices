@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.example.orderservice.dto.OrderDetailResponse;
 
 import java.util.List;
 
@@ -38,6 +39,14 @@ public class OrderController {
             @PathVariable Long id) {
 
         return ResponseEntity.ok(orderService.getOrderById(id));
+    }
+
+    // Lấy chi tiết đơn hàng kèm danh sách món ăn
+    @GetMapping("/{id}/detail")
+    public ResponseEntity<OrderDetailResponse> getOrderDetail(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(orderService.getOrderDetail(id));
     }
 
     // Lay thong tin mon an tu Menu Service

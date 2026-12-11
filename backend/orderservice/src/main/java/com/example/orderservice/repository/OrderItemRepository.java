@@ -4,6 +4,11 @@ package com.example.orderservice.repository;
 import com.example.orderservice.entity.OrderItem;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
+
 public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
+
+    // Lấy danh sách món ăn thuộc một đơn hàng
+    List<OrderItem> findByOrder_Id(Long orderId);
 
 }

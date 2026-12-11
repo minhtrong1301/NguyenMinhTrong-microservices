@@ -1,0 +1,207 @@
+
+/* ==============================
+   TRANG QUẢN LÝ MÓN ĂN
+================================ */
+
+.admin-menu-items {
+    width: 100%;
+    padding: 24px;
+    color: #1f2937;
+    box-sizing: border-box;
+}
+
+.admin-menu-items h2 {
+    margin: 0 0 8px;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.admin-menu-items > p {
+    margin: 0 0 24px;
+    color: #6b7280;
+}
+
+/* ==============================
+   NÚT THÊM MÓN ĂN
+================================ */
+
+.admin-menu-items button {
+    padding: 9px 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.admin-menu-items button:hover {
+    background: #f3f4f6;
+}
+
+.admin-menu-items > button {
+    margin-bottom: 20px;
+    border-color: #16a34a;
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.admin-menu-items > button:hover {
+    background: #15803d;
+}
+
+/* ==============================
+   FORM THÊM VÀ SỬA MÓN ĂN
+================================ */
+
+.admin-menu-items form {
+    max-width: 650px;
+    margin-bottom: 28px;
+    padding: 24px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.admin-menu-items form h3 {
+    margin: 0 0 20px;
+    font-size: 19px;
+}
+
+.admin-menu-items form > div {
+    margin-bottom: 16px;
+}
+
+.admin-menu-items form label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.admin-menu-items form input,
+.admin-menu-items form textarea,
+.admin-menu-items form select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.admin-menu-items form textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.admin-menu-items form input:focus,
+.admin-menu-items form textarea:focus,
+.admin-menu-items form select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.admin-menu-items form button[type="submit"] {
+    border-color: #16a34a;
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.admin-menu-items form button[type="submit"]:hover {
+    background: #15803d;
+}
+
+.admin-menu-items form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ==============================
+   BẢNG DANH SÁCH MÓN ĂN
+================================ */
+
+.admin-menu-items table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.admin-menu-items thead {
+    background: #f3f4f6;
+}
+
+.admin-menu-items th,
+.admin-menu-items td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    font-size: 14px;
+}
+
+.admin-menu-items th {
+    font-weight: 700;
+    color: #374151;
+}
+
+.admin-menu-items tbody tr:hover {
+    background: #f9fafb;
+}
+
+.admin-menu-items tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ==============================
+   NÚT SỬA VÀ XÓA
+================================ */
+
+.admin-menu-items td button {
+    margin-right: 8px;
+}
+
+.admin-menu-items td button:first-child {
+    border-color: #2563eb;
+    color: #2563eb;
+}
+
+.admin-menu-items td button:first-child:hover {
+    background: #eff6ff;
+}
+
+.admin-menu-items td button:last-child {
+    border-color: #dc2626;
+    color: #dc2626;
+}
+
+.admin-menu-items td button:last-child:hover {
+    background: #fef2f2;
+}
+
+/* ==============================
+   HIỂN THỊ TRÊN MÀN HÌNH NHỎ
+================================ */
+
+@media (max-width: 768px) {
+    .admin-menu-items {
+        padding: 14px;
+    }
+
+    .admin-menu-items table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .admin-menu-items form {
+        padding: 16px;
+    }
+}

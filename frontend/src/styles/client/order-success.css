@@ -1,0 +1,101 @@
+
+/* Trang thông báo đặt hàng thành công */
+.order-success-page {
+    min-height: 65vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 16px;
+    background: #f9fafb;
+}
+
+.order-success-content {
+    width: 100%;
+    max-width: 550px;
+    padding: 36px;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.success-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #16a34a;
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.order-success-content h1 {
+    margin-bottom: 12px;
+    color: #15803d;
+    font-size: 26px;
+}
+
+.order-success-content > p {
+    color: #6b7280;
+    line-height: 1.6;
+}
+
+.order-information {
+    margin: 28px 0;
+    padding: 20px;
+    text-align: left;
+    background: #f9fafb;
+    border-radius: 8px;
+}
+
+.order-information h2 {
+    margin: 0 0 18px;
+    color: #1f2937;
+    font-size: 18px;
+}
+
+.order-information p {
+    margin: 12px 0;
+    color: #4b5563;
+    line-height: 1.6;
+}
+
+.order-total {
+    padding-top: 14px;
+    border-top: 1px solid #e5e7eb;
+    color: #111827 !important;
+}
+
+.order-total strong {
+    color: #059669;
+    font-size: 20px;
+}
+
+.back-to-menu {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 6px;
+    background: #16a34a;
+    color: #ffffff;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.back-to-menu:hover {
+    background: #15803d;
+}
+
+@media (max-width: 576px) {
+    .order-success-content {
+        padding: 24px 18px;
+    }
+
+    .order-success-content h1 {
+        font-size: 22px;
+    }
+}

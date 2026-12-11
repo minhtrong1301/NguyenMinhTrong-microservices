@@ -5,14 +5,21 @@ import MenuItemCard from "../../components/MenuItemCard";
 import Cart from "../../components/Cart";
 import { orderService } from "../../services/orderService";
 import { useNavigate } from "react-router-dom";
+import "../../styles/client/menu-list.css";
 
 function MenuListPage() {
   // Danh sách món ăn lấy từ Menu Service
   const [menuItems, setMenuItems] = useState([]);
 
-  // Danh sách món ăn trong giỏ hàng
-  const [cartItems, setCartItems] = useState([]);
-
+  // Khôi phục giỏ hàng đã lưu khi khách hàng mở lại trang
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      const savedCart = localStorage.getItem("cafe_cart");
+      return savedCart ? JSON.parse(savedCart) : [];
+    } catch {
+      return [];
+    }
+  });
   // Trạng thái tải dữ liệu
   const [loading, setLoading] = useState(false);
 
@@ -23,6 +30,11 @@ function MenuListPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const navigate = useNavigate();
+
+  // Tự động lưu giỏ hàng mỗi khi danh sách món thay đổi
+  useEffect(() => {
+    localStorage.setItem("cafe_cart", JSON.stringify(cartItems));
+  }, [cartItems]);
 
   // Lấy danh sách món ăn khi trang được mở
   useEffect(() => {
@@ -102,10 +114,11 @@ function MenuListPage() {
         tableId: null,
       };
 
-      const response = await orderService.create(orderData);
-
-      // Xóa giỏ hàng sau khi đặt thành công
+      // Gửi yêu cầu đặt món đến API tạo đơn hàng từ thực đơn
+      const response = await orderService.createFromMenu(orderData);
+      // Xóa giỏ hàng cả trong giao diện và trình duyệt sau khi đặt thành công
       setCartItems([]);
+      localStorage.removeItem("cafe_cart");
 
       // Chuyển sang trang thông báo đặt hàng thành công
       navigate("/order-success", {

@@ -1,0 +1,337 @@
+
+/* ==============================
+   TRANG QUẢN LÝ ĐƠN HÀNG
+================================ */
+
+.admin-orders {
+    width: 100%;
+    padding: 24px;
+    color: #1f2937;
+    box-sizing: border-box;
+}
+
+.orders-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.orders-heading h2 {
+    margin: 0 0 8px;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.orders-heading p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* Nút làm mới */
+.orders-heading button {
+    padding: 10px 18px;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.orders-heading button:hover {
+    background: #1d4ed8;
+}
+
+.orders-heading button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ==============================
+   BẢNG ĐƠN HÀNG
+================================ */
+
+.orders-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.orders-table-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.orders-table-wrapper thead {
+    background: #f3f4f6;
+}
+
+.orders-table-wrapper th,
+.orders-table-wrapper td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    font-size: 14px;
+}
+
+.orders-table-wrapper th {
+    color: #374151;
+    font-weight: 700;
+}
+
+.orders-table-wrapper tbody tr:hover {
+    background: #f9fafb;
+}
+
+.orders-table-wrapper tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ==============================
+   TRẠNG THÁI ĐƠN HÀNG
+================================ */
+
+.order-status {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-0 {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.status-1 {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-2 {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-3 {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+/* ==============================
+   THÔNG BÁO
+================================ */
+
+.orders-error {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.orders-empty {
+    padding: 30px !important;
+    color: #6b7280;
+    text-align: center !important;
+}
+
+/* ==============================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 768px) {
+    .admin-orders {
+        padding: 14px;
+    }
+
+    .orders-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+/* ==============================
+   NÚT XEM CHI TIẾT
+================================ */
+
+.order-detail-button {
+    padding: 7px 12px;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.order-detail-button:hover {
+    background: #eff6ff;
+}
+
+/* ==============================
+   CỬA SỔ CHI TIẾT ĐƠN HÀNG
+================================ */
+
+.order-detail-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.order-detail-modal {
+    width: 100%;
+    max-width: 850px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+    box-sizing: border-box;
+}
+
+.order-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.order-detail-header h3 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.order-detail-header button {
+    padding: 8px 15px;
+    border: 1px solid #dc2626;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #dc2626;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.order-detail-header button:hover {
+    background: #fef2f2;
+}
+
+/* Thông tin chung */
+.order-detail-information {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 25px;
+    padding: 18px;
+    border-radius: 8px;
+    background: #f9fafb;
+}
+
+.order-detail-information p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.order-detail-information strong {
+    display: block;
+    margin-top: 5px;
+    color: #111827;
+}
+
+/* Bảng món ăn */
+.order-detail-modal h4 {
+    margin: 0 0 14px;
+    font-size: 17px;
+}
+
+.order-detail-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.order-detail-table-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.order-detail-table-wrapper th,
+.order-detail-table-wrapper td {
+    padding: 12px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    font-size: 14px;
+}
+
+.order-detail-table-wrapper th {
+    background: #f3f4f6;
+    font-weight: 700;
+}
+
+/* Tổng tiền */
+.order-detail-total {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+    color: #15803d;
+    font-size: 19px;
+    font-weight: 700;
+    text-align: right;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .order-detail-modal {
+        padding: 16px;
+    }
+
+    .order-detail-information {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Ô chọn trạng thái đơn hàng */
+.order-status-select {
+    display: block;
+    width: 145px;
+    margin-top: 8px;
+    padding: 7px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #374151;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.order-status-select:hover {
+    border-color: #2563eb;
+}
+
+.order-status-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+

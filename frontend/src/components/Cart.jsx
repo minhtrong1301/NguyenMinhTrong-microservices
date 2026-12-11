@@ -1,3 +1,4 @@
+import "../styles/client/cart.css";
 
 function Cart({ items, onQuantityChange, onRemove, onCheckout, loading }) {
     // Tính tổng tiền dự kiến

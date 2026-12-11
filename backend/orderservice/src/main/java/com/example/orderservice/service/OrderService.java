@@ -22,7 +22,8 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
-
+import com.example.orderservice.dto.OrderDetailResponse;
+import com.example.orderservice.dto.OrderItemResponse;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -83,6 +84,48 @@ public class OrderService {
                         "Khong tim thay don hang co ID: " + id));
 
         return convertToResponse(order);
+    }
+
+    // Lấy thông tin chi tiết đơn hàng kèm danh sách món ăn
+    public OrderDetailResponse getOrderDetail(Long id) {
+
+        // Tìm đơn hàng theo ID
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Khong tim thay don hang co ID: " + id));
+
+        // Lấy danh sách món ăn thuộc đơn hàng
+        List<OrderItemResponse> items = orderItemRepository
+                .findByOrder_Id(id)
+                .stream()
+                .map(item -> new OrderItemResponse(
+                        item.getId(),
+                        item.getMenuItemId(),
+                        item.getMenuItemName(),
+                        item.getQuantity(),
+                        item.getPrice(),
+                        item.getSubtotal()))
+                .toList();
+
+        // Lấy thông tin bàn nếu đơn hàng có bàn
+        Long tableId = null;
+        String tableNumber = null;
+
+        if (order.getCafeTable() != null) {
+            tableId = order.getCafeTable().getId();
+            tableNumber = order.getCafeTable().getTableNumber();
+        }
+
+        // Trả về thông tin đơn hàng và danh sách món ăn
+        return new OrderDetailResponse(
+                order.getId(),
+                order.getOrderCode(),
+                order.getTotalAmount(),
+                order.getStatus(),
+                order.getOrderDate(),
+                tableId,
+                tableNumber,
+                items);
     }
 
     // Tao don hang
@@ -158,7 +201,6 @@ public class OrderService {
         return menuClient.getMenuItem(menuItemId);
     }
 
-
     // Tao don hang tu danh sach mon an trong Menu Service
     @Transactional
     public CreateOrderResponse createOrderFromMenu(CreateOrderRequest request) {
@@ -227,8 +269,7 @@ public class OrderService {
         // Tra ket qua tao don hang
         return new CreateOrderResponse(
                 savedOrder.getId(),
-                savedOrder.getTotalAmount()
-        );
+                savedOrder.getTotalAmount());
     }
 
 }
