@@ -15,7 +15,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/cafe-tables")
-@CrossOrigin(origins = "*")
 public class CafeTableController {
 
     private final CafeTableService cafeTableService;
