@@ -1,11 +1,11 @@
 
 package com.example.orderservice.messaging;
 
+import com.example.orderservice.config.RabbitMQConfig;
+import com.example.orderservice.dto.EmailMessage;
+import com.example.orderservice.service.EmailService;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
-
-import com.example.orderservice.config.RabbitMQConfig;
-import com.example.orderservice.service.EmailService;
 
 @Component
 public class EmailConsumer {
@@ -16,18 +16,18 @@ public class EmailConsumer {
         this.emailService = emailService;
     }
 
-    // Lắng nghe Message từ Queue email.queue
+    // Nhận EmailMessage từ RabbitMQ
     @RabbitListener(queues = RabbitMQConfig.QUEUE_NAME)
-    public void receiveMessage(String message)
-            throws InterruptedException {
+    public void receiveMessage(EmailMessage message) throws InterruptedException {
 
-        System.out.println("Consumer - Nhận Message: " + message);
+        System.out.println("Consumer - Nhận EmailMessage");
+        System.out.println("Người nhận: " + message.recipient());
+        System.out.println("Tiêu đề: " + message.subject());
+        System.out.println("Nội dung: " + message.content());
 
-        System.out.println(
-            "Consumer Thread: " + Thread.currentThread().getName()
-        );
+        System.out.println("Consumer Thread: " + Thread.currentThread().getName());
 
-        // Gọi dịch vụ xử lý gửi Email
+        // Mô phỏng xử lý gửi Email
         emailService.sendEmail();
     }
 }

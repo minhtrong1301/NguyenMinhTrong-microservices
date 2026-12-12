@@ -1,6 +1,7 @@
 
 package com.example.orderservice.controller;
 
+import com.example.orderservice.dto.EmailMessage;
 import com.example.orderservice.messaging.EmailProducer;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,32 +11,26 @@ public class AsyncDemoController {
 
     private final EmailProducer emailProducer;
 
-    // Tiêm EmailProducer thông qua Constructor
     public AsyncDemoController(EmailProducer emailProducer) {
         this.emailProducer = emailProducer;
     }
 
-    // API mô phỏng quy trình đặt hàng và gửi Message
+    // Nhận JSON từ Client và gửi DTO qua RabbitMQ
     @PostMapping("/order")
-    public String createOrder() throws InterruptedException {
+    public String createOrder(@RequestBody EmailMessage message)
+            throws InterruptedException {
 
-        System.out.println("Bắt đầu đặt hàng");
+        System.out.println("Bat dau dat hang");
+        System.out.println("Request Thread: " + Thread.currentThread().getName());
 
-        // Hiển thị Thread đang xử lý Request
-        System.out.println(
-            "Request Thread: " + Thread.currentThread().getName()
-        );
-
-        // Mô phỏng xử lý đơn hàng trong 1 giây
         Thread.sleep(1000);
 
-        System.out.println("Lưu đơn hàng thành công");
+        System.out.println("Luu don hanh thanh cong");
 
-        // Gửi Message yêu cầu gửi Email vào RabbitMQ
-        emailProducer.sendMessage("Gửi Email xác nhận đơn hàng");
+        emailProducer.sendMessage(message);
 
-        System.out.println("Trả Response cho Client");
+        System.out.println("Tra Response cho Client");
 
-        return "Đặt hàng thành công";
+        return "Dat hang thanh cong";
     }
 }
