@@ -95,4 +95,28 @@ public class OrderController {
 
         return ResponseEntity.noContent().build();
     }
+
+    // Xac nhan don hang va gui yeu cau giu cho nguyen lieu
+    @PutMapping("/{id}/confirm")
+    public ResponseEntity<OrderResponse> confirmOrder(@PathVariable Long id) {
+        return ResponseEntity.ok(orderService.confirmOrder(id));
+    }
+
+    // Hoan thanh pha che va tru nguyen lieu kho
+    @PutMapping("/{id}/complete")
+    public ResponseEntity<OrderResponse> completeOrder(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                orderService.completeOrder(id));
+    }
+
+    // Huy don hang va gui thong bao giai phong nguyen lieu
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<OrderResponse> cancelOrder(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                orderService.cancelOrder(id));
+    }
 }

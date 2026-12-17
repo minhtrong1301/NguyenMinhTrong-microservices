@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -39,9 +40,8 @@ public class GlobalExceptionHandler {
 
         Map<String, Object> errors = new HashMap<>();
 
-        exception.getBindingResult().getFieldErrors().forEach(error ->
-                errors.put(error.getField(), error.getDefaultMessage())
-        );
+        exception.getBindingResult().getFieldErrors()
+                .forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
 
         Map<String, Object> response = new HashMap<>();
 
@@ -67,7 +67,6 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
-
 
     // Xu ly khi Menu Service khong tim thay mon an
     @ExceptionHandler(HttpClientErrorException.NotFound.class)
@@ -114,4 +113,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(response);
     }
 
+    // Xu ly cac loi co HTTP Status cu the
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleResponseStatus(
+            ResponseStatusException exception) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        HttpStatus status = HttpStatus.valueOf(
+                exception.getStatusCode().value());
+
+        response.put("timestamp", LocalDateTime.now());
+        response.put("status", status.value());
+        response.put("error", status.getReasonPhrase());
+        response.put("message", exception.getReason());
+
+        return ResponseEntity.status(exception.getStatusCode())
+                .body(response);
+    }
 }
