@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
 import { menuService } from "../../services/menuService";
-import MenuItemCard from "../../components/MenuItemCard";
-import Cart from "../../components/Cart";
+import MenuItemCard from "../../components/client/MenuItemCard";
+import Cart from "../../components/client/Cart";
 import { orderService } from "../../services/orderService";
 import { useNavigate } from "react-router-dom";
 import "../../styles/client/menu-list.css";

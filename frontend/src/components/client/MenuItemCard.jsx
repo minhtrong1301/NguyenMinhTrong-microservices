@@ -1,4 +1,4 @@
-import "../styles/client/menu-item-card.css";
+import "../../styles/client/menu-item-card.css";
 
 function MenuItemCard({ item, onAddToCart }) {
     return (

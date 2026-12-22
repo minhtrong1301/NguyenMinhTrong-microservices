@@ -99,34 +99,84 @@
    TRẠNG THÁI ĐƠN HÀNG
 ================================ */
 
-.order-status {
-    display: inline-block;
-    padding: 5px 11px;
-    border-radius: 20px;
+/* ==============================
+   CÁC NÚT THAO TÁC ĐƠN HÀNG
+================================ */
+
+.order-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.order-actions button {
+    padding: 7px 11px;
+    border: 1px solid transparent;
+    border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-.status-0 {
-    background: #fee2e2;
-    color: #b91c1c;
-}
-
-.status-1 {
-    background: #fef3c7;
-    color: #92400e;
-}
-
-.status-2 {
-    background: #dbeafe;
-    color: #1d4ed8;
-}
-
-.status-3 {
+/* Nút xác nhận */
+.order-actions button:first-child {
     background: #dcfce7;
+    border-color: #86efac;
     color: #15803d;
 }
 
+.order-actions button:first-child:hover {
+    background: #bbf7d0;
+}
+
+/* Nút hủy đơn */
+.order-actions button:nth-child(2) {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+}
+
+.order-actions button:nth-child(2):hover {
+    background: #fecaca;
+}
+
+/* Nút hoàn thành */
+.order-actions button:only-child {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+}
+
+.order-actions button:only-child:hover {
+    background: #bfdbfe;
+}
+
+/* Không có thao tác */
+.order-actions span {
+    color: #9ca3af;
+    font-size: 12px;
+    font-style: italic;
+}
+
+/* Hiệu ứng khi nhấn */
+.order-actions button:active {
+    transform: scale(0.97);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .order-actions {
+        gap: 6px;
+    }
+
+    .order-actions button {
+        padding: 7px 9px;
+        font-size: 11px;
+    }
+}
 /* ==============================
    THÔNG BÁO
 ================================ */

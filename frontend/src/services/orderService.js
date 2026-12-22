@@ -15,11 +15,11 @@ export const orderService = {
         return response.data;
     },
 
-    // Tạo đơn hàng thông thường
-    create: async (data) => {
-        const response = await orderApi.post("/orders", data);
-        return response.data;
-    },
+    // // Tạo đơn hàng thông thường
+    // create: async (data) => {
+    //     const response = await orderApi.post("/orders", data);
+    //     return response.data;
+    // },
 
     // Tạo đơn hàng từ danh sách món ăn trên Client
     createFromMenu: async (data) => {
@@ -30,6 +30,24 @@ export const orderService = {
     // Cập nhật thông tin đơn hàng
     update: async (id, data) => {
         const response = await orderApi.put(`/orders/${id}`, data);
+        return response.data;
+    },
+
+    // Xác nhận đơn hàng
+    confirm: async (id) => {
+        const response = await orderApi.put(`/orders/${id}/confirm`);
+        return response.data;
+    },
+
+    // Hoàn thành đơn hàng
+    complete: async (id) => {
+        const response = await orderApi.put(`/orders/${id}/complete`);
+        return response.data;
+    },
+
+    // Hủy đơn hàng
+    cancel: async (id) => {
+        const response = await orderApi.put(`/orders/${id}/cancel`);
         return response.data;
     },
 

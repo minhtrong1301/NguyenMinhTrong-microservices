@@ -3,10 +3,10 @@ package com.example.orderservice.controller;
 
 import com.example.orderservice.service.OrderService;
 import com.example.orderservice.dto.MenuItemResponse;
-import com.example.orderservice.dto.OrderRequest;
 import com.example.orderservice.dto.OrderResponse;
 import com.example.orderservice.dto.CreateOrderRequest;
 import com.example.orderservice.dto.CreateOrderResponse;
+import com.example.orderservice.dto.UpdateOrderRequest;
 
 import jakarta.validation.Valid;
 
@@ -57,15 +57,15 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getMenuItem(id));
     }
 
-    // Tao don hang
-    @PostMapping
-    public ResponseEntity<OrderResponse> createOrder(
-            @Valid @RequestBody OrderRequest request) {
+    // // Tao don hang
+    // @PostMapping
+    // public ResponseEntity<OrderResponse> createOrder(
+    //         @Valid @RequestBody OrderRequest request) {
 
-        OrderResponse response = orderService.createOrder(request);
+    //     OrderResponse response = orderService.createOrder(request);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-    }
+    //     return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    // }
 
     // Tao don hang tu danh sach mon an
     @PostMapping("/create")
@@ -81,7 +81,7 @@ public class OrderController {
     @PutMapping("/{id}")
     public ResponseEntity<OrderResponse> updateOrder(
             @PathVariable Long id,
-            @Valid @RequestBody OrderRequest request) {
+            @Valid @RequestBody UpdateOrderRequest request) {
 
         return ResponseEntity.ok(
                 orderService.updateOrder(id, request));

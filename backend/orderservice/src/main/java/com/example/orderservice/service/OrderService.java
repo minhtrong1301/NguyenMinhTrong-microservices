@@ -1,7 +1,6 @@
 
 package com.example.orderservice.service;
 
-import com.example.orderservice.dto.OrderRequest;
 import com.example.orderservice.dto.OrderResponse;
 import com.example.orderservice.entity.CafeTable;
 import com.example.orderservice.entity.Order;
@@ -20,6 +19,7 @@ import com.example.orderservice.producer.OrderPreparationCompletedProducer;
 import com.example.orderservice.producer.OrderProducer;
 import com.example.orderservice.dto.OrderCancelledMessage;
 import com.example.orderservice.producer.OrderCancelledProducer;
+import com.example.orderservice.dto.UpdateOrderRequest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -147,76 +147,171 @@ public class OrderService {
                                 items);
         }
 
-        // Tao don hang
-        public OrderResponse createOrder(OrderRequest request) {
+        // // Tao don hang
+        // public OrderResponse createOrder(OrderRequest request) {
 
-                Order order = new Order();
+        // Order order = new Order();
 
-                order.setOrderCode(request.orderCode());
-                order.setTotalAmount(request.totalAmount());
-                order.setStatus(request.status());
+        // order.setOrderCode(request.orderCode());
+        // order.setTotalAmount(request.totalAmount());
+        // order.setStatus(request.status());
 
-                // Tu dong lay thoi gian tao don
-                order.setOrderDate(LocalDateTime.now());
+        // // Tu dong lay thoi gian tao don
+        // order.setOrderDate(LocalDateTime.now());
 
-                // Gan ban cho don hang neu co tableId
-                if (request.tableId() != null) {
+        // // Gan ban cho don hang neu co tableId
+        // if (request.tableId() != null) {
 
-                        CafeTable cafeTable = cafeTableRepository
-                                        .findById(request.tableId())
-                                        .orElseThrow(() -> new ResourceNotFoundException(
-                                                        "Khong tim thay ban co ID: " + request.tableId()));
+        // CafeTable cafeTable = cafeTableRepository
+        // .findById(request.tableId())
+        // .orElseThrow(() -> new ResourceNotFoundException(
+        // "Khong tim thay ban co ID: " + request.tableId()));
 
-                        order.setCafeTable(cafeTable);
-                }
+        // order.setCafeTable(cafeTable);
+        // }
 
-                Order savedOrder = orderRepository.save(order);
+        // Order savedOrder = orderRepository.save(order);
 
-                return convertToResponse(savedOrder);
-        }
+        // return convertToResponse(savedOrder);
+        // }
 
         // Cap nhat don hang
-        public OrderResponse updateOrder(Long id, OrderRequest request) {
 
+        @Transactional
+        public OrderResponse updateOrder(Long id, UpdateOrderRequest request) {
+
+                // Tim don hang
                 Order order = orderRepository.findById(id)
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                 "Khong tim thay don hang co ID: " + id));
 
-                order.setOrderCode(request.orderCode());
-                order.setTotalAmount(request.totalAmount());
-                order.setStatus(request.status());
-
-                // Cap nhat ban cho don hang
-                if (request.tableId() != null) {
-
-                        CafeTable cafeTable = cafeTableRepository
-                                        .findById(request.tableId())
-                                        .orElseThrow(() -> new ResourceNotFoundException(
-                                                        "Khong tim thay ban co ID: " + request.tableId()));
-
-                        order.setCafeTable(cafeTable);
-
-                } else {
-                        order.setCafeTable(null);
+                // Chi cho phep cap nhat don hang dang cho xu ly
+                if (order.getStatus() == null || order.getStatus() != 1) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.CONFLICT,
+                                        "Chi co the cap nhat don hang dang cho xu ly");
                 }
 
-                Order updatedOrder = orderRepository.save(order);
+                // Kiem tra danh sach mon an
+                if (request == null || request.items() == null || request.items().isEmpty()) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Don hang phai co it nhat mot mon an");
+                }
 
-                return convertToResponse(updatedOrder);
+                BigDecimal totalAmount = BigDecimal.ZERO;
+                List<OrderItem> newOrderItems = new java.util.ArrayList<>();
+
+                // Lay thong tin tung mon tu Menu Service
+                for (OrderItemRequest itemRequest : request.items()) {
+
+                        if (itemRequest == null
+                                        || itemRequest.menuItemId() == null
+                                        || itemRequest.menuItemId() <= 0
+                                        || itemRequest.quantity() == null
+                                        || itemRequest.quantity() <= 0) {
+
+                                throw new ResponseStatusException(
+                                                HttpStatus.BAD_REQUEST,
+                                                "Thong tin mon an hoac so luong khong hop le");
+                        }
+
+                        MenuItemResponse menuItem = menuClient.getMenuItem(
+                                        itemRequest.menuItemId());
+
+                        if (menuItem.id() == null
+                                        || menuItem.name() == null
+                                        || menuItem.price() == null
+                                        || menuItem.price().compareTo(BigDecimal.ZERO) <= 0) {
+
+                                throw new ResponseStatusException(
+                                                HttpStatus.BAD_GATEWAY,
+                                                "Thong tin mon an tu Menu Service khong hop le");
+                        }
+
+                        if (menuItem.status() == null || menuItem.status() != 1) {
+                                throw new ResponseStatusException(
+                                                HttpStatus.CONFLICT,
+                                                "Mon an hien khong kinh doanh: " + menuItem.name());
+                        }
+
+                        // Tinh thanh tien
+                        BigDecimal subtotal = menuItem.price()
+                                        .multiply(BigDecimal.valueOf(itemRequest.quantity()));
+
+                        totalAmount = totalAmount.add(subtotal);
+
+                        // Tao chi tiet mon moi
+                        OrderItem orderItem = new OrderItem();
+                        orderItem.setMenuItemId(menuItem.id());
+                        orderItem.setMenuItemName(menuItem.name());
+                        orderItem.setQuantity(itemRequest.quantity());
+                        orderItem.setPrice(menuItem.price());
+                        orderItem.setSubtotal(subtotal);
+
+                        newOrderItems.add(orderItem);
+                }
+
+                // Kiem tra ban
+                CafeTable cafeTable = null;
+
+                if (request.tableId() != null) {
+                        cafeTable = cafeTableRepository.findById(request.tableId())
+                                        .orElseThrow(() -> new ResourceNotFoundException(
+                                                        "Khong tim thay ban co ID: " + request.tableId()));
+                }
+
+                // Cap nhat thong tin don hang
+                order.setTotalAmount(totalAmount);
+                order.setCafeTable(cafeTable);
+
+                orderRepository.save(order);
+
+                // Xoa cac mon cu
+                List<OrderItem> oldItems = orderItemRepository.findByOrder_Id(id);
+                orderItemRepository.deleteAll(oldItems);
+
+                // Luu danh sach mon moi
+                for (OrderItem item : newOrderItems) {
+                        item.setOrder(order);
+                }
+
+                orderItemRepository.saveAll(newOrderItems);
+
+                return convertToResponse(order);
         }
 
         // Xoa don hang
+        @Transactional
         public void deleteOrder(Long id) {
-
                 Order order = orderRepository.findById(id)
                                 .orElseThrow(() -> new ResourceNotFoundException(
                                                 "Khong tim thay don hang co ID: " + id));
 
+                // Chi cho phep xoa don hang dang cho xu ly
+                if (order.getStatus() == null || order.getStatus() != 1) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.CONFLICT,
+                                        "Chi co the xoa don hang dang cho xu ly");
+                }
+
+                // Tim va xoa cac mon an thuoc don hang
+                List<OrderItem> orderItems = orderItemRepository.findByOrder_Id(id);
+                orderItemRepository.deleteAll(orderItems);
+
+                // Sau do moi xoa don hang
                 orderRepository.delete(order);
         }
 
         // Lay thong tin mon an tu Menu Service
         public MenuItemResponse getMenuItem(Long menuItemId) {
+
+                if (menuItemId == null || menuItemId <= 0) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "ID mon an khong hop le");
+                }
+
                 return menuClient.getMenuItem(menuItemId);
         }
 
@@ -224,50 +319,65 @@ public class OrderService {
         @Transactional
         public CreateOrderResponse createOrderFromMenu(CreateOrderRequest request) {
 
-                // Tao don hang moi
-                Order order = new Order();
-
-                // Tu dong sinh ma don hang
-                order.setOrderCode("ORD-" + UUID.randomUUID().toString().substring(0, 8));
-
-                // Trang thai ban dau: Cho xu ly
-                order.setStatus(1);
-
-                // Thoi gian tao don
-                order.setOrderDate(LocalDateTime.now());
-
-                // Gan ban cho don hang neu co tableId
-                if (request.tableId() != null) {
-
-                        CafeTable cafeTable = cafeTableRepository
-                                        .findById(request.tableId())
-                                        .orElseThrow(() -> new ResourceNotFoundException(
-                                                        "Khong tim thay ban co ID: " + request.tableId()));
-
-                        order.setCafeTable(cafeTable);
+                // Kiem tra request
+                if (request == null || request.items() == null || request.items().isEmpty()) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Don hang phai co it nhat mot mon an");
                 }
 
-                // Khoi tao tong tien ban dau bang 0
+                // Khoi tao tong tien
                 BigDecimal totalAmount = BigDecimal.ZERO;
 
-                // Luu don hang truoc de co ID
-                order.setTotalAmount(totalAmount);
-                Order savedOrder = orderRepository.save(order);
+                // Tao danh sach chi tiet don hang
+                List<OrderItem> orderItems = new java.util.ArrayList<>();
 
-                // Duyet danh sach mon an
+                // Kiem tra va lay thong tin tung mon tu Menu Service
                 for (OrderItemRequest itemRequest : request.items()) {
 
-                        // Goi Menu Service lay thong tin mon an
-                        MenuItemResponse menuItem = menuClient.getMenuItem(itemRequest.menuItemId());
+                        // Kiem tra du lieu mon an
+                        if (itemRequest == null
+                                        || itemRequest.menuItemId() == null
+                                        || itemRequest.menuItemId() <= 0
+                                        || itemRequest.quantity() == null
+                                        || itemRequest.quantity() <= 0) {
 
-                        // Tinh thanh tien cua mon an
+                                throw new ResponseStatusException(
+                                                HttpStatus.BAD_REQUEST,
+                                                "Thong tin mon an hoac so luong khong hop le");
+                        }
+
+                        // Goi Menu Service lay thong tin mon an
+                        MenuItemResponse menuItem = menuClient.getMenuItem(
+                                        itemRequest.menuItemId());
+
+                        // Kiem tra du lieu tra ve tu Menu Service
+                        if (menuItem.id() == null
+                                        || menuItem.name() == null
+                                        || menuItem.price() == null
+                                        || menuItem.price().compareTo(BigDecimal.ZERO) <= 0) {
+
+                                throw new ResponseStatusException(
+                                                HttpStatus.BAD_GATEWAY,
+                                                "Thong tin mon an tu Menu Service khong hop le");
+                        }
+
+                        // Chi cho phep dat mon dang kinh doanh
+                        if (menuItem.status() == null || menuItem.status() != 1) {
+
+                                throw new ResponseStatusException(
+                                                HttpStatus.CONFLICT,
+                                                "Mon an hien khong kinh doanh: " + menuItem.name());
+                        }
+
+                        // Tinh thanh tien
                         BigDecimal subtotal = menuItem.price()
                                         .multiply(BigDecimal.valueOf(itemRequest.quantity()));
 
-                        // Cong vao tong tien don hang
+                        // Cong vao tong tien
                         totalAmount = totalAmount.add(subtotal);
 
-                        // Tao chi tiet don hang
+                        // Tao chi tiet mon an
                         OrderItem orderItem = new OrderItem();
 
                         orderItem.setMenuItemId(menuItem.id());
@@ -275,17 +385,45 @@ public class OrderService {
                         orderItem.setQuantity(itemRequest.quantity());
                         orderItem.setPrice(menuItem.price());
                         orderItem.setSubtotal(subtotal);
+
+                        orderItems.add(orderItem);
+                }
+
+                // Kiem tra va gan ban neu co tableId
+                CafeTable cafeTable = null;
+
+                if (request.tableId() != null) {
+
+                        cafeTable = cafeTableRepository.findById(request.tableId())
+                                        .orElseThrow(() -> new ResourceNotFoundException(
+                                                        "Khong tim thay ban co ID: " + request.tableId()));
+                }
+
+                // Tao don hang moi
+                Order order = new Order();
+
+                order.setOrderCode(
+                                "ORD-" + UUID.randomUUID().toString().substring(0, 8));
+
+                // Trang thai ban dau: Cho xu ly (1)
+                order.setStatus(1);
+
+                order.setOrderDate(LocalDateTime.now());
+                order.setTotalAmount(totalAmount);
+                order.setCafeTable(cafeTable);
+
+                // Luu don hang
+                Order savedOrder = orderRepository.save(order);
+
+                // Luu cac chi tiet don hang
+                for (OrderItem orderItem : orderItems) {
+
                         orderItem.setOrder(savedOrder);
 
-                        // Luu chi tiet don hang
                         orderItemRepository.save(orderItem);
                 }
 
-                // Cap nhat tong tien don hang
-                savedOrder.setTotalAmount(totalAmount);
-                orderRepository.save(savedOrder);
-
-                // Tra ket qua tao don hang
+                // Tra ket qua
                 return new CreateOrderResponse(
                                 savedOrder.getId(),
                                 savedOrder.getTotalAmount());

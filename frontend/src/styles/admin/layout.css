@@ -1,0 +1,49 @@
+
+/* =====================================
+   ADMIN LAYOUT
+===================================== */
+
+.admin-layout {
+    min-height: 100vh;
+    display: flex;
+    background: #f6f7f9;
+    color: #252a31;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+}
+
+/* =====================================
+   PAGE CONTENT
+===================================== */
+
+.admin-content {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 30px 32px;
+    box-sizing: border-box;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 1050px) {
+    .admin-content {
+        padding: 24px 22px;
+    }
+}
+
+@media (max-width: 700px) {
+    .admin-layout {
+        flex-direction: column;
+    }
+
+    .admin-content {
+        padding: 20px 14px;
+    }
+}

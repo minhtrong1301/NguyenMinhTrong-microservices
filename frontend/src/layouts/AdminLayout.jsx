@@ -1,23 +1,67 @@
 
+import { useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import AdminSidebar from "../components/admin/AdminSidebar";
+import AdminHeader from "../components/admin/AdminHeader";
+import "../styles/admin/layout.css";
+
+const menuItems = [
+    {
+        path: "/admin",
+        label: "Tổng quan",
+        end: true,
+    },
+    {
+        path: "/admin/menu-items",
+        label: "Quản lý món ăn",
+    },
+    {
+        path: "/admin/categories",
+        label: "Quản lý danh mục",
+    },
+    {
+        path: "/admin/orders",
+        label: "Quản lý đơn hàng",
+    },
+];
+
 function AdminLayout({ children }) {
+    const { logout } = useAuth();
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const currentPage =
+        menuItems.find((item) =>
+            item.end
+                ? location.pathname === item.path
+                : location.pathname.startsWith(item.path)
+        )?.label || "Quản trị";
+
+    const handleLogout = () => {
+        const confirmed = window.confirm(
+            "Bạn có chắc chắn muốn đăng xuất?"
+        );
+
+        if (confirmed) {
+            logout();
+            navigate("/admin/login", { replace: true });
+        }
+    };
+
     return (
         <div className="admin-layout">
-            {/* Thanh điều hướng quản trị */}
-            <header className="admin-header">
-                <h1>Cafe Management - Admin</h1>
+            <AdminSidebar />
 
-                <nav>
-                    <a href="/admin">Tổng quan</a>
-                    <a href="/admin/menu-items">Quản lý món ăn</a>
-                    <a href="/admin/categories">Quản lý danh mục</a>
-                    <a href="/admin/orders">Quản lý đơn hàng</a>
-                </nav>
-            </header>
+            <div className="admin-main">
+                <AdminHeader
+                    currentPage={currentPage}
+                    onLogout={handleLogout}
+                />
 
-            {/* Nội dung trang quản trị */}
-            <main className="admin-content">
-                {children}
-            </main>
+                <main className="admin-content">
+                    {children}
+                </main>
+            </div>
         </div>
     );
 }

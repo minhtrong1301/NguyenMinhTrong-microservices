@@ -64,26 +64,39 @@ function OrdersPage() {
         return "Không xác định";
     }
   };
-  // Cập nhật trạng thái đơn hàng
-  const handleUpdateStatus = async (order, newStatus) => {
-    if (order.status === Number(newStatus)) return;
 
+  // Xử lý trạng thái đơn hàng theo nghiệp vụ
+  const handleUpdateStatus = async (order, action) => {
     try {
-      const requestData = {
-        orderCode: order.orderCode,
-        totalAmount: order.totalAmount,
-        status: Number(newStatus),
-        tableId: order.tableId,
-      };
+      let message = "";
 
-      await orderService.update(order.id, requestData);
+      switch (action) {
+        case "confirm":
+          await orderService.confirm(order.id);
+          message = "Xác nhận đơn hàng thành công!";
+          break;
 
-      alert("Cập nhật trạng thái đơn hàng thành công!");
+        case "complete":
+          await orderService.complete(order.id);
+          message = "Hoàn thành đơn hàng thành công!";
+          break;
 
-      // Tải lại danh sách sau khi cập nhật
+        case "cancel":
+          if (!window.confirm("Bạn có chắc muốn hủy đơn hàng này?")) {
+            return;
+          }
+          await orderService.cancel(order.id);
+          message = "Hủy đơn hàng thành công!";
+          break;
+
+        default:
+          return;
+      }
+
+      alert(message);
+
       await fetchOrders();
 
-      // Nếu cửa sổ chi tiết đang mở, tải lại thông tin chi tiết
       if (selectedOrder?.id === order.id) {
         const updatedDetail = await orderService.getDetail(order.id);
         setSelectedOrder(updatedDetail);
@@ -97,6 +110,7 @@ function OrdersPage() {
       );
     }
   };
+
   // Định dạng ngày giờ
   const formatDate = (date) => {
     if (!date) return "—";
@@ -157,18 +171,45 @@ function OrdersPage() {
                       </span>
 
                       {/* Cho phép Admin thay đổi trạng thái */}
-                      <select
-                        className="order-status-select"
-                        value={order.status}
-                        onChange={(e) =>
-                          handleUpdateStatus(order, e.target.value)
-                        }
-                      >
-                        <option value={0}>Đã hủy</option>
-                        <option value={1}>Chờ xử lý</option>
-                        <option value={2}>Đang chuẩn bị</option>
-                        <option value={3}>Hoàn thành</option>
-                      </select>
+
+                      <div className="order-actions">
+                        {order.status === 1 && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateStatus(order, "confirm")
+                              }
+                            >
+                              Xác nhận
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateStatus(order, "cancel")
+                              }
+                            >
+                              Hủy đơn
+                            </button>
+                          </>
+                        )}
+
+                        {order.status === 2 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleUpdateStatus(order, "complete")
+                            }
+                          >
+                            Hoàn thành
+                          </button>
+                        )}
+
+                        {(order.status === 0 || order.status === 3) && (
+                          <span>Không có thao tác</span>
+                        )}
+                      </div>
                     </td>
 
                     <td>
